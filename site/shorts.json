@@ -1,14 +1,22 @@
 {
-  "updated": "2026-11-30T00:22:50Z",
+  "updated": "2026-11-30T11:44:03Z",
   "channel": "https://www.youtube.com/@levorules/shorts",
   "items": [
+    {
+      "id": "IhmdocnQXyA",
+      "title": "Кто такая Эллис в магии Хаоса?",
+      "url": "https://www.youtube.com/shorts/IhmdocnQXyA",
+      "thumb": "https://i.ytimg.com/vi/IhmdocnQXyA/hqdefault.jpg",
+      "views": "204",
+      "acc": "var(--magenta)"
+    },
     {
       "id": "y9hNFY77oyk",
       "title": "Баба Яга и Кощей Бессмертный | All of you",
       "url": "https://www.youtube.com/shorts/y9hNFY77oyk",
       "thumb": "https://i.ytimg.com/vi/y9hNFY77oyk/hqdefault.jpg",
       "views": "73k",
-      "acc": "var(--magenta)"
+      "acc": "var(--acid-green)"
     },
     {
       "id": "74G2c2_a5D4",
@@ -16,7 +24,7 @@
       "url": "https://www.youtube.com/shorts/74G2c2_a5D4",
       "thumb": "https://i.ytimg.com/vi/74G2c2_a5D4/hqdefault.jpg",
       "views": "1.2k",
-      "acc": "var(--acid-green)"
+      "acc": "var(--purple)"
     },
     {
       "id": "4Q9sHMlQU-U",
@@ -24,7 +32,7 @@
       "url": "https://www.youtube.com/shorts/4Q9sHMlQU-U",
       "thumb": "https://i.ytimg.com/vi/4Q9sHMlQU-U/hqdefault.jpg",
       "views": "1.9k",
-      "acc": "var(--purple)"
+      "acc": "var(--amber)"
     },
     {
       "id": "QXjdEcnS2GQ",
@@ -32,14 +40,6 @@
       "url": "https://www.youtube.com/shorts/QXjdEcnS2GQ",
       "thumb": "https://i.ytimg.com/vi/QXjdEcnS2GQ/hqdefault.jpg",
       "views": "427",
-      "acc": "var(--amber)"
-    },
-    {
-      "id": "fzqsUh-8eAI",
-      "title": "Выгорание в магии: когда практика стала второй работой",
-      "url": "https://www.youtube.com/shorts/fzqsUh-8eAI",
-      "thumb": "https://i.ytimg.com/vi/fzqsUh-8eAI/hqdefault.jpg",
-      "views": "1.1k",
       "acc": "var(--cyber-cyan)"
     }
   ]
