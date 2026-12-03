@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-02T21:38:43Z",
+  "updated": "2026-12-03T21:34:20Z",
   "channel": "https://www.youtube.com/@levorules/shorts",
   "items": [
     {
@@ -7,7 +7,7 @@
       "title": "Кто такая Эллис в магии Хаоса?",
       "url": "https://www.youtube.com/shorts/IhmdocnQXyA",
       "thumb": "https://i.ytimg.com/vi/IhmdocnQXyA/hqdefault.jpg",
-      "views": "858",
+      "views": "881",
       "acc": "var(--magenta)"
     },
     {
@@ -31,7 +31,7 @@
       "title": "Почему на Хэллоуин наряжаются в нечисть?",
       "url": "https://www.youtube.com/shorts/4Q9sHMlQU-U",
       "thumb": "https://i.ytimg.com/vi/4Q9sHMlQU-U/hqdefault.jpg",
-      "views": "1.9k",
+      "views": "2k",
       "acc": "var(--amber)"
     },
     {
@@ -39,7 +39,7 @@
       "title": "Почему при сонном параличе видишь демона? Это не демон",
       "url": "https://www.youtube.com/shorts/QXjdEcnS2GQ",
       "thumb": "https://i.ytimg.com/vi/QXjdEcnS2GQ/hqdefault.jpg",
-      "views": "439",
+      "views": "443",
       "acc": "var(--cyber-cyan)"
     }
   ]
