@@ -188,11 +188,6 @@ function VideoRow() {
 }
 
 // Telegram Posts Row — auto-fetched from site/telegram.json
-const TELEGRAM_FALLBACK = [
-  { id: 0, url: 'https://telegram.me/levorules', title: '8 ЦВЕТОВ МАГИИ', body: 'Таксономия, которую используют практики. Как определить свой доминантный и не закиснуть в одном канале на десятилетие.', photo: null, date: '', views: '', acc: 'var(--cyber-cyan)' },
-  { id: 0, url: 'https://telegram.me/levorules', title: 'ПОЧЕМУ 432 ГЦ — ЛОЖЬ', body: 'Откуда взялась цифра, кто на ней заработал, и что на самом деле слышит ухо. Без эзотерического душа.', photo: null, date: '', views: '', acc: 'var(--magenta)' },
-];
-
 function formatTelegramDate(iso) {
   if (!iso) return '';
   const d = new Date(iso);
@@ -215,8 +210,22 @@ function TelegramPostTitle({ post }) {
   ));
 }
 
+function TelegramPostCover({ photo }) {
+  const [failedPhoto, setFailedPhoto] = React.useState(null);
+  const usePhoto = photo && photo !== failedPhoto;
+  return (
+    <div style={{ aspectRatio: '16 / 9', background: 'var(--ash-2)', borderBottom: '1px solid var(--border)',
+      display: 'grid', placeItems: 'center', overflow: 'hidden' }}>
+      <img src={usePhoto ? photo : '/brand/assets/logo-primary.svg'} alt="" loading="lazy"
+           onError={usePhoto ? () => setFailedPhoto(photo) : undefined}
+           style={{ width: '100%', height: '100%', minHeight: 0, objectFit: 'contain',
+             boxSizing: 'border-box', padding: usePhoto ? 0 : '7%' }} />
+    </div>
+  );
+}
+
 function TelegramPosts() {
-  const [posts, setPosts] = React.useState(TELEGRAM_FALLBACK);
+  const [posts, setPosts] = React.useState(window.__LR_TELEGRAM_POSTS__ || []);
 
   React.useEffect(() => {
     fetch('/site/telegram.json', { cache: 'no-cache' })
@@ -241,22 +250,7 @@ function TelegramPosts() {
                 '--lr-interaction-accent': p.acc,
                 border: '1px solid var(--border)', background: 'var(--ash)', position: 'relative', overflow: 'hidden', height: '100%',
               }}>
-                {/* Channel covers are 16:9; contain keeps any other shape whole too. */}
-                <div style={{ ...(p.photo ? { aspectRatio: '16 / 9', background: 'var(--ash-2)' } : { height: 180 }),
-                  position: 'relative', borderBottom: '1px solid var(--border)', overflow: 'hidden' }}>
-                  {p.photo ? (
-                    <img src={p.photo} alt="" loading="lazy"
-                         style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'contain' }} />
-                  ) : (
-                    <div style={{ position: 'absolute', inset: 0, background: `radial-gradient(ellipse at 70% 40%, ${p.acc}33, transparent 60%)` }} />
-                  )}
-                  {!p.photo && (
-                    <svg viewBox="0 0 100 100" style={{ position: 'absolute', right: -20, top: '10%', width: 260, opacity: 0.5 }} fill="none" stroke={p.acc} strokeWidth="0.6">
-                      <circle cx="50" cy="50" r="48"/><circle cx="50" cy="50" r="34"/>
-                      <path d="M50 2 V98 M15 15 L85 85 M85 15 L15 85"/>
-                    </svg>
-                  )}
-                </div>
+                <TelegramPostCover photo={p.photo} />
                 <div style={{ padding: 28 }}>
                   <div style={{ fontFamily: 'var(--font-mono)', fontSize: 11, letterSpacing: '0.1em', color: p.acc, textTransform: 'uppercase', display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
                     <span>▸ Telegram</span>

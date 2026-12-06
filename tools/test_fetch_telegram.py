@@ -88,6 +88,12 @@ def cached_article():
     }
 
 
+def sample_image(color="purple"):
+    data = io.BytesIO()
+    feed.Image.new("RGB", (240, 120), color).save(data, "JPEG")
+    return data.getvalue()
+
+
 def preview(*messages):
     return f'<html><head><meta property="og:image" content="{AVATAR}"></head><body>' + "".join(map(str, messages)) + "</body></html>"
 
@@ -138,6 +144,26 @@ class LinkPreviewTests(unittest.TestCase):
 
 
 class ExtractPostTests(unittest.TestCase):
+    def test_album_photo_video_poster_and_article_cover_markup(self):
+        snippets = (
+            f"""<a class="tgme_widget_message_photo_wrap" style='background-image: url("{POST_IMAGE}")'></a>""",
+            f"""<i class="tgme_widget_message_video_thumb" style="background-image:url({POST_IMAGE})"></i>""",
+            f'<video poster="{POST_IMAGE}"></video>',
+            f'<i class="link_preview_image"><img src="{POST_IMAGE}"></i>',
+        )
+        for markup in snippets:
+            with self.subTest(markup=markup):
+                msg = message(content="Заголовок", unsupported=False)
+                msg.append(BeautifulSoup(markup, "html.parser"))
+                self.assertEqual(feed.extract_photo(msg), POST_IMAGE)
+
+    def test_avatar_reply_and_emoji_are_excluded(self):
+        msg = message(content=f'<img src="{AVATAR}">', unsupported=False)
+        msg.append(BeautifulSoup(
+            f'<div class="tgme_widget_message_reply"><i class="link_preview_image"><img src="{AVATAR}"></i></div>'
+            f'<a class="tgme_widget_message_user_photo"><img src="{AVATAR}"></a>', "html.parser"))
+        self.assertIsNone(feed.extract_photo(msg))
+
     def test_cached_142_survives_unavailable_metadata_with_fresh_counters_and_manual_cover(self):
         cached = cached_article()
         manual = {"142": {"photo": "/media/telegram/142.webp"}}
@@ -172,6 +198,12 @@ class ExtractPostTests(unittest.TestCase):
         self.assertEqual(post["body"], "Новая выдержка.")
         self.assertEqual(post["photo"], POST_IMAGE)
         self.assertNotIn("titleParts", post)
+
+    def test_unsupported_attachment_with_visible_caption_can_use_post_image(self):
+        msg = message(content="Публичный заголовок<br>Точная подпись.")
+        with patch.object(feed, "MANUAL", {}), patch.object(feed, "fetch_html", return_value=page(image=POST_IMAGE)):
+            post = feed.extract_post(msg, channel_photo=AVATAR)
+        self.assertEqual((post["title"], post["body"], post["photo"]), ("Публичный заголовок", "Точная подпись.", POST_IMAGE))
 
     def test_unsupported_142_recovers_text_but_keeps_original_date_and_views(self):
         with patch.object(feed, "MANUAL", {}), patch.object(feed, "fetch_html", return_value=page()) as fetch:
@@ -268,12 +300,15 @@ class MainCacheTests(unittest.TestCase):
         for block_cached in (False, True):
             with self.subTest(block_cached=block_cached), TemporaryDirectory() as directory:
                 output = Path(directory) / "telegram.json"
+                cover_dir = Path(directory) / "media"
+                with patch.object(feed, "COVER_DIR", cover_dir):
+                    cached["photo"] = feed.cache_cover(142, sample_image())
                 output.write_text(json.dumps({"items": [cached]}), encoding="utf-8")
 
                 def blocked(title, body, item_id):
                     return "cached-title-stop" if block_cached and title == cached["title"] else None
 
-                with patch.object(feed, "OUT", output), patch.object(feed, "MANUAL", {}), patch.object(feed, "fetch_html", side_effect=fetch), patch.object(feed, "blocked", side_effect=blocked) as stoplist, redirect_stderr(io.StringIO()), redirect_stdout(io.StringIO()):
+                with patch.object(feed, "COVER_DIR", cover_dir), patch.object(feed, "OUT", output), patch.object(feed, "MANUAL", {}), patch.object(feed, "fetch_html", side_effect=fetch), patch.object(feed, "blocked", side_effect=blocked) as stoplist, redirect_stderr(io.StringIO()), redirect_stdout(io.StringIO()):
                     feed.main()
                 items = json.loads(output.read_text(encoding="utf-8"))["items"]
                 stoplist.assert_any_call(cached["title"], cached["body"], item_id=142)
@@ -286,6 +321,65 @@ class MainCacheTests(unittest.TestCase):
                     self.assertEqual(restored["titleParts"], cached["titleParts"])
                     self.assertEqual(restored["date"], POST_DATE)
                     self.assertEqual(restored["views"], "24")
+
+
+class CoverCacheTests(unittest.TestCase):
+    def setUp(self):
+        self.directory = TemporaryDirectory()
+        self.addCleanup(self.directory.cleanup)
+        self.cover_dir = Path(self.directory.name) / "media"
+        self.addCleanup(patch.stopall)
+        patch.object(feed, "COVER_DIR", self.cover_dir).start()
+
+    def test_normalizes_real_image_and_uses_immutable_name(self):
+        first = feed.cache_cover(144, sample_image())
+        with feed.Image.open(self.cover_dir / Path(first).name) as saved:
+            self.assertEqual((saved.format, saved.size), ("WEBP", (240, 120)))
+        self.assertEqual(feed.cache_cover(144, sample_image()), first)
+        self.assertNotEqual(feed.cache_cover(144, sample_image("green")), first)
+        self.assertEqual(len(list(self.cover_dir.iterdir())), 2)
+
+    def test_new_remote_image_is_mirrored_before_publication(self):
+        post = {"id": 144, "photo": POST_IMAGE}
+        with patch.object(feed, "download_cover", return_value=sample_image()) as download:
+            cover = feed.resolve_cover(post, {})
+        download.assert_called_once_with(POST_IMAGE)
+        self.assertEqual(feed.existing_cover(144, cover), cover)
+        self.assertTrue((self.cover_dir / Path(cover).name).is_file())
+
+    def test_keep_valid_same_id_cover_on_missing_source_or_failed_download(self):
+        previous = {"photo": feed.cache_cover(144, sample_image())}
+        self.assertEqual(feed.resolve_cover({"id": 144, "photo": None}, previous), previous["photo"])
+        with patch.object(feed, "download_cover", return_value=b"<html>expired</html>"), redirect_stderr(io.StringIO()):
+            self.assertEqual(feed.resolve_cover({"id": 144, "photo": POST_IMAGE}, previous), previous["photo"])
+        with patch.object(feed, "download_cover", side_effect=URLError("timeout")), redirect_stderr(io.StringIO()):
+            self.assertEqual(feed.resolve_cover({"id": 144, "photo": POST_IMAGE}, previous), previous["photo"])
+        self.assertIsNone(feed.resolve_cover({"id": 143, "photo": None}, previous))
+        self.assertIsNone(feed.resolve_cover({"id": 999, "photo": None}, {"photo": "/media/telegram/999-deadbeef.webp"}))
+
+    def test_local_override_wins_over_previous_picture(self):
+        previous = {"photo": feed.cache_cover(144, sample_image("red"))}
+        manual = feed.cache_cover(144, sample_image("blue"))
+        with patch.object(feed, "download_cover") as download:
+            self.assertEqual(feed.resolve_cover({"id": 144, "photo": manual}, previous), manual)
+        download.assert_not_called()
+
+    def test_feed_refresh_keeps_image_when_public_post_text_updates(self):
+        local = feed.cache_cover(144, sample_image())
+        output = Path(self.directory.name) / "telegram.json"
+        output.write_text(json.dumps({"items": [{"id": 144, "photo": local}]}), encoding="utf-8")
+        markup = preview(message(144, content="Новый текст<br>Обновлённый пост.", unsupported=False))
+        with patch.object(feed, "OUT", output), patch.object(feed, "fetch_html", return_value=markup), redirect_stdout(io.StringIO()):
+            feed.main()
+        post, = json.loads(output.read_text(encoding="utf-8"))["items"]
+        self.assertEqual((post["id"], post["title"], post["photo"]), (144, "Новый текст", local))
+
+    def test_unrecognized_hosts_and_redirect_destinations_are_rejected(self):
+        bad_url = "https://t.me.example.org/file/thumb.jpg"
+        with self.assertRaises(ValueError):
+            feed.download_cover(bad_url)
+        with self.assertRaises(ValueError):
+            feed.MediaRedirectHandler().redirect_request(None, None, 302, "", {}, bad_url)
 
 
 class FetchRetryTests(unittest.TestCase):

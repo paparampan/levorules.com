@@ -29,10 +29,10 @@ jobs:
       - name: Install deps
         run: |
           python -m pip install --upgrade pip
-          pip install yt-dlp beautifulsoup4
+          pip install yt-dlp beautifulsoup4 Pillow
 
       - name: Test Telegram parser
-        run: python -m unittest discover -s tools -p "test_fetch_telegram.py"
+        run: python -m unittest discover -s tools -p "test_*telegram*.py"
 
       - name: Fetch YouTube Shorts
         id: shorts
@@ -48,7 +48,10 @@ jobs:
         run: |
           git config user.name "levorules-bot"
           git config user.email "bot@levorules.com"
-          git add site/shorts.json site/telegram.json
+          git add site/shorts.json
+          if [ "${{ steps.telegram.outcome }}" = success ]; then
+            git add site/telegram.json media/telegram
+          fi
           if git diff --quiet --cached; then
             echo "No feed changes."
           else

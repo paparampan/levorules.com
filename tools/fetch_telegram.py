@@ -3,17 +3,22 @@
 
 For posts hidden in the web feed, use the individual post's link preview.
 """
+import hashlib
+import io
 import json
 import re
 import sys
 import time
 import urllib.request
 from datetime import datetime, timezone
+from http.client import HTTPException
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 from urllib.error import HTTPError
 from urllib.parse import urlsplit
 
 from bs4 import BeautifulSoup, NavigableString
+from PIL import Image, ImageOps
 
 from feed_stoplist import blocked
 
@@ -22,6 +27,8 @@ PREVIEW_URL = f"https://telegram.me/s/{CHANNEL_HANDLE}"
 COUNT = 6  # fetch a bit more than the 2 shown; frontend can pick
 # Write directly to the repo's site/telegram.json (same rationale as fetch_shorts.py).
 OUT = Path(__file__).resolve().parents[1] / "site" / "telegram.json"
+COVER_DIR = OUT.parents[1] / "media" / "telegram"
+MAX_IMAGE_BYTES = 16 * 1024 * 1024
 # Optional text or local covers for posts hidden in the public preview page.
 MANUAL = json.loads(
     (Path(__file__).resolve().parents[1] / "content" / "telegram-manual.json").read_text(encoding="utf-8")
@@ -78,12 +85,100 @@ def parse_views(text):
 
 
 def extract_photo(msg):
-    wrap = msg.find("a", class_="tgme_widget_message_photo_wrap")
-    if not wrap:
-        return None
-    style = wrap.get("style", "")
-    m = re.search(r"background-image:url\('([^']+)'\)", style)
-    return m.group(1) if m else None
+    # Scope image extraction to attachment nodes: the message DOM also includes
+    # the channel avatar, reply thumbnails, emoji and forwarded author icons.
+    for selector in (".tgme_widget_message_photo_wrap", ".tgme_widget_message_video_thumb",
+                     ".tgme_widget_message_video_player video[poster]", "video[poster]",
+                     ".link_preview_image", ".tgme_widget_message_link_preview img"):
+        for node in msg.select(selector):
+            if node.find_parent(class_=["tgme_widget_message_reply", "tgme_widget_message_service_photo"]):
+                continue
+            background = re.search(r"""background-image\s*:\s*url\(\s*(['"]?)(.*?)\1\s*\)""",
+                                   node.get("style", ""), re.I)
+            image = node if node.name == "img" else node.find("img")
+            for url in (node.get("poster"), background.group(2) if background else None,
+                        image.get("src") if image else None):
+                if url and urlsplit(url).scheme == "https":
+                    return url
+    return None
+
+
+def check_media_url(url):
+    parsed = urlsplit(url)
+    host = parsed.hostname or ""
+    if parsed.scheme != "https" or not any(host == domain or host.endswith("." + domain)
+                                           for domain in ("telesco.pe", "cdn-telegram.org", "telegram.org",
+                                                          "t.me", "telegram.me", "telegra.ph")):
+        raise ValueError("unrecognized Telegram media host")
+
+
+class MediaRedirectHandler(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        check_media_url(newurl)
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def download_cover(url):
+    check_media_url(url)
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+    with urllib.request.build_opener(MediaRedirectHandler()).open(req, timeout=15) as response:
+        data = response.read(MAX_IMAGE_BYTES + 1)
+    if len(data) > MAX_IMAGE_BYTES:
+        raise ValueError("cover exceeds size limit")
+    return data
+
+
+def write_atomic(path, data):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temp = NamedTemporaryFile(dir=path.parent, delete=False)
+    temp_path = Path(temp.name)
+    try:
+        with temp:
+            temp.write(data)
+        temp_path.replace(path)
+    finally:
+        temp_path.unlink(missing_ok=True)
+
+
+def cache_cover(post_id, image_bytes):
+    if len(image_bytes) > MAX_IMAGE_BYTES:
+        raise ValueError("cover exceeds size limit")
+    with Image.open(io.BytesIO(image_bytes)) as source:
+        if source.width * source.height > 32_000_000 or min(source.size) < 2:
+            raise ValueError("unsupported cover dimensions")
+        image = ImageOps.exif_transpose(source)
+        image.thumbnail((1280, 1280), Image.Resampling.LANCZOS)
+        out = io.BytesIO()
+        mode = "RGBA" if "A" in image.getbands() or "transparency" in image.info else "RGB"
+        image.convert(mode).save(out, "WEBP", quality=85)
+    data = out.getvalue()
+    digest = hashlib.sha256(data).hexdigest()[:16]
+    filename = f"{post_id}-{digest}.webp"
+    if not (COVER_DIR / filename).is_file():
+        write_atomic(COVER_DIR / filename, data)
+    return f"/media/telegram/{filename}"
+
+
+def existing_cover(post_id, url):
+    match = re.fullmatch(rf"/media/telegram/({post_id}-[0-9a-f]{{8,64}}\.webp)", url or "")
+    if match and (COVER_DIR / match[1]).is_file():
+        return url
+    return None
+
+
+def resolve_cover(post, previous):
+    pid = post["id"]
+    candidate = post["photo"]
+    current = existing_cover(pid, candidate)
+    if current:
+        return current
+    previous_cover = existing_cover(pid, previous.get("photo"))
+    if candidate and urlsplit(candidate).scheme == "https":
+        try:
+            return cache_cover(pid, download_cover(candidate))
+        except (OSError, ValueError, HTTPException, Image.DecompressionBombError) as exc:
+            print(f"could not cache cover for #{pid}: {exc}", file=sys.stderr)
+    return previous_cover
 
 
 def extract_first_line_parts(text_div):
@@ -223,13 +318,15 @@ def extract_post(msg, channel_photo=None, previous_posts=None):
         body = clamp_body(manual.get("body", ""))
         photo = manual.get("photo")
 
-    if not title and not body and not photo and msg.find(class_="message_media_not_supported"):
+    if not photo and msg.find(class_="message_media_not_supported"):
         try:
-            title, body, photo = extract_link_preview(
+            preview_title, preview_body, photo = extract_link_preview(
                 fetch_html(f"https://t.me/{CHANNEL_HANDLE}/{pid}"), pid, channel_photo
             )
-            if title:
-                print(f"read link preview: #{pid} {title}")
+            if preview_title:
+                if not title and not body:
+                    title, body = preview_title, preview_body
+                print(f"read link preview: #{pid} {preview_title}")
             else:
                 print(f"no public link preview: #{pid}", file=sys.stderr)
         except (OSError, ValueError) as exc:
@@ -307,6 +404,7 @@ def main():
         kept.append(p)
     posts = kept[:COUNT]
     for i, p in enumerate(posts):
+        p["photo"] = resolve_cover(p, previous_posts.get(str(p["id"]), {}))
         p["acc"] = ACCENTS[i % len(ACCENTS)]
 
     payload = {
@@ -314,8 +412,7 @@ def main():
         "channel": f"https://telegram.me/{CHANNEL_HANDLE}",
         "items": posts,
     }
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+    write_atomic(OUT, json.dumps(payload, ensure_ascii=False, indent=2).encode("utf-8"))
     print(f"Wrote {len(posts)} posts to {OUT}")
 
 

@@ -8,6 +8,9 @@ import { loadPrints } from './prints-data.mjs';
 const escape = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export async function prerender({root, publicDir}) {
   const template = readFileSync(resolve(publicDir,'index.html'), 'utf8');
+  const telegramFeed = JSON.parse(readFileSync(resolve(publicDir, 'site/telegram.json'), 'utf8'));
+  const telegramPosts = telegramFeed.items.slice(0, 2);
+  const telegramScript = '  window.__LR_TELEGRAM_POSTS__ = ' + JSON.stringify(telegramPosts).replaceAll('<', '\\u003c') + ';\n';
   const modules = Array.from({length:11}, (_, n) => JSON.parse(readFileSync(resolve(root, 'dist/course', `${n}.json`), 'utf8')));
   const prints = loadPrints(root);
   // Optional 4th item: social card {image, imageAlt, ogTitle, ogDescription}.
@@ -31,6 +34,7 @@ export async function prerender({root, publicDir}) {
     const location = {pathname:path,hash:'',origin:'https://levorules.com',href:'https://levorules.com'+path};
     const context = {React:{...React,useLayoutEffect:React.useEffect},location,console,URL,URLSearchParams,TextEncoder,TextDecoder,__LR_PRERENDER__:true};
     context.window=context;
+    context.__LR_TELEGRAM_POSTS__ = telegramPosts;
     context.localStorage={getItem:()=>null};
     vm.createContext(context);
     vm.runInContext(readFileSync(resolve(root,'dist/servitors.js'),'utf8'),context);
@@ -40,12 +44,12 @@ export async function prerender({root, publicDir}) {
     let body=renderToString(React.createElement(context.App));
     // Fallback markup supports navigation without JavaScript too.
     body=body.replace(/href="#home"/g,'href="/"').replace(/href="#servitors"/g,'href="/servitors/"');
-    let html=template.replace('<div id="root"></div>',`<div id="root">${body}</div>`);
+    let html=template.replace('<div id="root"></div>', () => `<div id="root">${body}</div>`);
     if (path === '/guides/soul-surgery/') {
       html=html.replace(/<script src="\/dist\/app\.js([^"]*)" defer><\/script>/, '<script src="/dist/soul-surgery.js$1" defer></script>\n$&');
     }
     const metadata=Object.fromEntries(routes.map(([url,title,description])=>[url,{title,description}]));
-    html=html.replace('  window.__TWEAKS__ =',`  window.__LR_PAGE_META__ = ${JSON.stringify(metadata).replaceAll('<','\\u003c')};\n  window.__TWEAKS__ =`);
+    html=html.replace('  window.__TWEAKS__ =', () => telegramScript + `  window.__LR_PAGE_META__ = ${JSON.stringify(metadata).replaceAll('<','\\u003c')};\n  window.__TWEAKS__ =`);
     html=html.replace(/<title>[^<]*<\/title>/,`<title>${escape(title)}</title>`);
     const ogTitle=social?.ogTitle||title, ogDescription=social?.ogDescription||description;
     const tags=[['name','description',description],['property','og:title',ogTitle],['property','og:description',ogDescription],['property','og:url',location.href],['name','twitter:title',ogTitle],['name','twitter:description',ogDescription]];

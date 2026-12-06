@@ -162,5 +162,13 @@ for file in ('shorts.json','telegram.json'):
 for pid,post in json.loads((ROOT/'content/telegram-manual.json').read_text(encoding='utf8'))['posts'].items():
     if post.get('photo') and not (PUBLIC/post['photo'].lstrip('/')).exists():errors.append(f'telegram-manual.json: #{pid} photo {post["photo"]} missing')
 
+telegram_posts = json.loads((PUBLIC/'site/telegram.json').read_text(encoding='utf8'))['items']
+for post in telegram_posts[:2]:
+    if post['url'] not in pages['/'].links:
+        errors.append(f'Homepage: missing Telegram post #{post["id"]} before JavaScript loads')
+    cover = post.get('photo') or '/brand/assets/logo-primary.svg'
+    if cover not in pages['/'].images:
+        errors.append(f'Homepage: missing Telegram cover for #{post["id"]}')
+
 assert not errors,'\n'.join(errors[:70])
 print(f'Publication verification passed: {checked} source lines/cells, {figure_count} figures, common preface, {len(paths)} HTML pages, local assets and section links, {len(prints)} print page(s) with {fun_links} FUN.ru links')
