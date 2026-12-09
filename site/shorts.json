@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-08T18:38:52Z",
+  "updated": "2026-12-09T04:49:25Z",
   "channel": "https://www.youtube.com/@levorules/shorts",
   "items": [
     {
@@ -7,7 +7,7 @@
       "title": "Кто такая Эллис в магии Хаоса?",
       "url": "https://www.youtube.com/shorts/IhmdocnQXyA",
       "thumb": "https://i.ytimg.com/vi/IhmdocnQXyA/hqdefault.jpg",
-      "views": "954",
+      "views": "962",
       "acc": "var(--magenta)"
     },
     {
@@ -39,7 +39,7 @@
       "title": "Почему при сонном параличе видишь демона? Это не демон",
       "url": "https://www.youtube.com/shorts/QXjdEcnS2GQ",
       "thumb": "https://i.ytimg.com/vi/QXjdEcnS2GQ/hqdefault.jpg",
-      "views": "451",
+      "views": "453",
       "acc": "var(--cyber-cyan)"
     }
   ]
