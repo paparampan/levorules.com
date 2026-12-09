@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-09T04:49:25Z",
+  "updated": "2026-12-09T21:11:48Z",
   "channel": "https://www.youtube.com/@levorules/shorts",
   "items": [
     {
@@ -7,7 +7,7 @@
       "title": "Кто такая Эллис в магии Хаоса?",
       "url": "https://www.youtube.com/shorts/IhmdocnQXyA",
       "thumb": "https://i.ytimg.com/vi/IhmdocnQXyA/hqdefault.jpg",
-      "views": "962",
+      "views": "",
       "acc": "var(--magenta)"
     },
     {
@@ -15,7 +15,7 @@
       "title": "Баба Яга и Кощей Бессмертный | All of you",
       "url": "https://www.youtube.com/shorts/y9hNFY77oyk",
       "thumb": "https://i.ytimg.com/vi/y9hNFY77oyk/hqdefault.jpg",
-      "views": "73k",
+      "views": "",
       "acc": "var(--acid-green)"
     },
     {
@@ -23,7 +23,7 @@
       "title": "Как посчитать магию? Формула Питера Кэрролла",
       "url": "https://www.youtube.com/shorts/74G2c2_a5D4",
       "thumb": "https://i.ytimg.com/vi/74G2c2_a5D4/hqdefault.jpg",
-      "views": "1.3k",
+      "views": "",
       "acc": "var(--purple)"
     },
     {
@@ -31,7 +31,7 @@
       "title": "Почему на Хэллоуин наряжаются в нечисть?",
       "url": "https://www.youtube.com/shorts/4Q9sHMlQU-U",
       "thumb": "https://i.ytimg.com/vi/4Q9sHMlQU-U/hqdefault.jpg",
-      "views": "2k",
+      "views": "",
       "acc": "var(--amber)"
     },
     {
@@ -39,7 +39,7 @@
       "title": "Почему при сонном параличе видишь демона? Это не демон",
       "url": "https://www.youtube.com/shorts/QXjdEcnS2GQ",
       "thumb": "https://i.ytimg.com/vi/QXjdEcnS2GQ/hqdefault.jpg",
-      "views": "453",
+      "views": "",
       "acc": "var(--cyber-cyan)"
     }
   ]
