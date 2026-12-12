@@ -156,7 +156,7 @@ function lrRouteFromHash(hash = location.hash, path = location.pathname) {
 }
 function lrSectionFromHash(hash = location.hash) {
   const h = lrHashValue(hash);
-  if (/^s-\d+\.\d+$/.test(h) || ['territories','video','content','program','appendices','edition','module-start','practice','selfcheck'].includes(h) || h.startsWith('defense-') || h.startsWith('magic-') || h.startsWith('print-') || h.startsWith('soul-')) return h;
+  if (/^s-\d+\.\d+$/.test(h) || ['territories','zine','formula','course','video','content','program','appendices','edition','module-start','practice','selfcheck'].includes(h) || h.startsWith('defense-') || h.startsWith('magic-') || h.startsWith('print-') || h.startsWith('soul-')) return h;
   return null;
 }
 function lrGuideSlugFromHash(hash = location.hash, path = location.pathname) {
@@ -563,7 +563,9 @@ function App() {
     <>
       <a className="lr-skip-link" href="#main-content">К содержанию</a>
       <RouteCut key={routeCutTick} active={routeCutTick > 0} accent={lrRouteAccent(route, routeSlug)} />
-      <Header ritual={ritual} setRitual={setRitual} route={route} setRoute={navigate} guideAccent={route === 'guide' ? lrRouteAccent(route, guideSlug) : undefined} />
+      {route === 'home' ? <HomeHeader /> : (
+        <Header ritual={ritual} setRitual={setRitual} route={route} setRoute={navigate} guideAccent={route === 'guide' ? lrRouteAccent(route, guideSlug) : undefined} />
+      )}
       <main
         id="main-content"
         tabIndex={-1}
@@ -573,14 +575,10 @@ function App() {
           <ServitorsLoading error={servitorsError} />
         ) : route === 'home' ? (
           <>
-            <Hero ritual={ritual} />
-            <Territories />
-            <CourseCallout setRoute={navigate} />
-            <PassportPromo placement="home" />
+            <HomeIntro />
             <VideoRow />
             <TelegramPosts />
             <CommunityDoors />
-            <ManifestoBand />
           </>
         ) : route === 'servitors-reader' ? (
           <ServitorsReader setRoute={navigate} initialModule={readerModule} />
@@ -598,7 +596,7 @@ function App() {
           <ServitorsPage setRoute={navigate} />
         )}
       </main>
-      <Footer />
+      {route === 'home' ? <HomeFooter /> : <Footer />}
     </>
   );
 }

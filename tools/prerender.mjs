@@ -9,6 +9,7 @@ const escape = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<'
 export async function prerender({root, publicDir}) {
   const template = readFileSync(resolve(publicDir,'index.html'), 'utf8');
   const telegramFeed = JSON.parse(readFileSync(resolve(publicDir, 'site/telegram.json'), 'utf8'));
+  const shorts = JSON.parse(readFileSync(resolve(publicDir, 'site/shorts.json'), 'utf8')).items.slice(0, 5);
   const telegramPosts = telegramFeed.items.slice(0, 2);
   const telegramScript = '  window.__LR_TELEGRAM_POSTS__ = ' + JSON.stringify(telegramPosts).replaceAll('<', '\\u003c') + ';\n';
   const modules = Array.from({length:11}, (_, n) => JSON.parse(readFileSync(resolve(root, 'dist/course', `${n}.json`), 'utf8')));
@@ -34,6 +35,7 @@ export async function prerender({root, publicDir}) {
     const location = {pathname:path,hash:'',origin:'https://levorules.com',href:'https://levorules.com'+path};
     const context = {React:{...React,useLayoutEffect:React.useEffect},location,console,URL,URLSearchParams,TextEncoder,TextDecoder,__LR_PRERENDER__:true};
     context.window=context;
+    if (path === '/') context.__LR_HOME_SHORTS__ = shorts;
     context.__LR_TELEGRAM_POSTS__ = telegramPosts;
     context.localStorage={getItem:()=>null};
     vm.createContext(context);
@@ -49,6 +51,10 @@ export async function prerender({root, publicDir}) {
       html=html.replace(/<script src="\/dist\/app\.js([^"]*)" defer><\/script>/, '<script src="/dist/soul-surgery.js$1" defer></script>\n$&');
     }
     const metadata=Object.fromEntries(routes.map(([url,title,description])=>[url,{title,description}]));
+    if (path === '/') {
+      const feed = JSON.stringify(shorts).replaceAll('<', '\\u003c');
+      html = html.replace('  window.__TWEAKS__ =', () => '  window.__LR_HOME_SHORTS__ = ' + feed + ';\n  window.__TWEAKS__ =');
+    }
     html=html.replace('  window.__TWEAKS__ =', () => telegramScript + `  window.__LR_PAGE_META__ = ${JSON.stringify(metadata).replaceAll('<','\\u003c')};\n  window.__TWEAKS__ =`);
     html=html.replace(/<title>[^<]*<\/title>/,`<title>${escape(title)}</title>`);
     const ogTitle=social?.ogTitle||title, ogDescription=social?.ogDescription||description;

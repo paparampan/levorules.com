@@ -47,6 +47,9 @@
 <link rel="stylesheet" href="/brand/magic-guide.css?v=__LR_ASSET_VERSION_VALUE__">
 <link rel="stylesheet" href="/brand/soul-surgery.css?v=__LR_ASSET_VERSION_VALUE__">
 
+<link rel="stylesheet" href="/brand/home.css?v=__LR_ASSET_VERSION_VALUE__">
+<noscript><style>.lr-home .lrh-palm:not([data-phase]) { visibility: visible; } .lr-home .lrh-fmath { display:none; }</style></noscript>
+
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -444,7 +447,7 @@
     .sv-reader-grid > article { max-width: 100% !important; }
 
     /* Big headline clamp floors too tall for narrow phones — tighten floor. */
-    h1 { letter-spacing: -0.015em !important; }
+    h1:not(.lr-home h1) { letter-spacing: -0.015em !important; }
     h1[style*="clamp(72px"] { font-size: clamp(48px, 14vw, 180px) !important; }
     h1[style*="clamp(80px"] { font-size: clamp(56px, 17vw, 180px) !important; }
     h1[style*="clamp(72px, 11vw"] { font-size: clamp(48px, 13vw, 180px) !important; }

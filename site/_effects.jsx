@@ -54,7 +54,8 @@ function Marquee({ items }) {
 
   // ---- Preloader (once per session) ----
   mount(() => {
-    if (reduce) return;
+    // The homepage already has a gesture-driven introduction.
+    if (reduce || location.pathname === '/') return;
     try { if (sessionStorage.getItem('lr_preloaded')) return; sessionStorage.setItem('lr_preloaded', '1'); } catch {}
     const el = document.createElement('div');
     el.className = 'lr-preloader';

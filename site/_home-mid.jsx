@@ -1,101 +1,3 @@
-// Course Callout Band — purple invitation to servitor course
-function CourseCallout({ setRoute }) {
-  // Pull real course modules from the global injected by _servitors-content-loader.
-  // Fallback list is used only if the loader hasn't merged yet.
-  const live = (typeof window !== 'undefined' ? window.SERVITORS_MODULES : null) || [];
-  const modules = live.length
-    ? live.map(m => ({ n: m.n, title: (m.title || '').toLowerCase() }))
-    : [
-        { n: '00', title: 'введение и карта курса' },
-        { n: '01', title: 'теоретические основания и история' },
-        { n: '02', title: 'типология сервиторов' },
-        { n: '03', title: 'подготовка к практике' },
-        { n: '04', title: 'создание сервитора: ядро курса' },
-        { n: '05', title: 'работа с сервитором' },
-        { n: '06', title: 'продвинутые техники' },
-        { n: '07', title: 'деактивация, отпуск, трансмутация' },
-        { n: '08', title: 'примеры и типичные ошибки' },
-        { n: '09', title: 'психологическая и онтологическая рамка' },
-        { n: '10', title: 'дальнейший путь и интеграция' },
-      ];
-  const total = String(modules.length).padStart(2, '0');
-  return (
-    <section id="servitors-callout" data-lr-reveal="section" style={{
-      position: 'relative', overflow: 'hidden',
-      borderLeft: '4px solid var(--purple)',
-      background: 'var(--ash-2)',
-      borderBottom: '1px solid var(--border)',
-    }}>
-      <div style={{ position: 'absolute', right: -120, top: -60, pointerEvents: 'none' }}>
-        <SigilServitor accent="var(--purple)" opacity={0.22} size={520} />
-      </div>
-      <div style={{ position: 'relative', maxWidth: 1280, margin: '0 auto', padding: '80px 32px' }}>
-        <Eyebrow accent="var(--purple)">новое · бесплатно · полный курс</Eyebrow>
-        <div style={{ marginTop: 18, display: 'grid', gridTemplateColumns: '1.35fr 1fr', gap: 56, alignItems: 'center' }}>
-          <div>
-            <h2 style={{ fontSize: 'clamp(44px, 6vw, 88px)', lineHeight: 0.9, margin: 0 }}>
-              СЕРВИТОРЫ<br/>
-              <span style={{ color: 'var(--purple)' }}>ОТКРЫТЫЙ</span><br/>
-              КУРС.
-            </h2>
-            <p style={{ marginTop: 24, color: 'var(--bone)', fontSize: 17, lineHeight: 1.55, maxWidth: 460 }}>
-              История, источники и пошаговая работа с сервиторами: от замысла и дневника
-              до проверки результата и завершения. Базовое знакомство с хаос-магией пригодится.
-            </p>
-            <p style={{ marginTop: 14, color: 'var(--purple)', fontSize: 17, lineHeight: 1.55, maxWidth: 460,
-              fontWeight: 700, letterSpacing: '0.01em' }}>
-              Ответственность за решения всё равно остаётся у тебя.
-            </p>
-            <div style={{ marginTop: 26, display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-              <Btn variant="accent" accent="var(--purple)" onClick={() => setRoute('servitors')}>
-                Открыть курс →
-              </Btn>
-              <Btn variant="ghostAccent" accent="var(--purple)" onClick={() => setRoute('servitors', 'program')}>
-                Программа ↓
-              </Btn>
-            </div>
-            <div style={{ marginTop: 18, fontFamily: 'var(--font-mono)', fontSize: 12, color: 'var(--bone-dim)', letterSpacing: '0.08em' }}>
-              11 модулей · открытый доступ · без регистрации, оплаты и SMS
-            </div>
-          </div>
-          <div style={{ border: '1px solid var(--purple)', padding: 0 }}>
-            <div style={{ padding: '14px 18px', borderBottom: '1px solid var(--purple)',
-              fontFamily: 'var(--font-mono)', fontSize: 11, letterSpacing: '0.15em',
-              color: 'var(--purple)', textTransform: 'uppercase',
-              display: 'flex', justifyContent: 'space-between' }}>
-              <span>▸ modules.log</span>
-              <span>{total} / {total}</span>
-            </div>
-            {modules.map((m, i) => (
-              <button
-                type="button"
-                className="lr-course-module-link lr-reactive-row"
-                key={m.n}
-                aria-label={`Открыть модуль ${m.n}: ${m.title}`}
-                onClick={() => setRoute('servitors-reader', null, null, { moduleIndex: i })}
-                style={{
-                  width: '100%', border: 0, background: 'transparent', color: 'inherit', textAlign: 'left',
-                  display: 'grid', gridTemplateColumns: '44px 1fr 36px',
-                  padding: '12px 18px',
-                  borderBottom: i < modules.length - 1 ? '1px dashed var(--border)' : 'none',
-                  alignItems: 'center', cursor: 'pointer', fontFamily: 'inherit',
-                }}>
-                <span style={{ fontFamily: 'var(--font-mono)', fontSize: 13, color: 'var(--purple)', fontWeight: 700 }}>
-                  {m.n}
-                </span>
-                <span style={{ color: 'var(--bone)', fontSize: 13.5, lineHeight: 1.35 }}>{m.title}</span>
-                <span className="lr-reactive-arrow" style={{ fontFamily: 'var(--font-mono)', fontSize: 10, color: 'var(--bone-dim)', textAlign: 'right' }}>
-                  →
-                </span>
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
 // Video Row — YouTube Shorts, auto-fetched from site/shorts.json
 const SHORTS_FALLBACK = [
   { id: null, title: 'Почему 432 Гц — ложь', url: 'https://www.youtube.com/@levorules/shorts', thumb: null, views: '', acc: 'var(--magenta)' },
@@ -106,7 +8,7 @@ const SHORTS_FALLBACK = [
 ];
 
 function VideoRow() {
-  const [videos, setVideos] = React.useState(SHORTS_FALLBACK);
+  const [videos, setVideos] = React.useState(window.__LR_HOME_SHORTS__?.length ? window.__LR_HOME_SHORTS__ : SHORTS_FALLBACK);
 
   React.useEffect(() => {
     fetch('/site/shorts.json')
@@ -277,22 +179,6 @@ function TelegramPosts() {
   );
 }
 
-// Manifesto Band — blood full-bleed
-function ManifestoBand() {
-  return (
-    <section data-lr-reveal="section" style={{ background: 'var(--blood)', position: 'relative', overflow: 'hidden' }}>
-      <div style={{ position: 'relative', maxWidth: 1280, margin: '0 auto', padding: '96px 32px', textAlign: 'center' }}>
-        <div style={{ fontFamily: 'var(--font-mono)', fontSize: 12, letterSpacing: '0.15em', textTransform: 'uppercase' }}>
-          ▸ манифест
-        </div>
-        <div className="lr-glitch-text" style={{ marginTop: 20, fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 'clamp(48px, 8vw, 120px)', lineHeight: 0.9, letterSpacing: '-0.02em', textTransform: 'uppercase' }}>
-          НИЧТО НЕ ИСТИННО.<br/><span style={{ color: 'var(--purple-on-blood)' }}>ВСЁ ДОЗВОЛЕНО.</span>
-        </div>
-      </div>
-    </section>
-  );
-}
-
 // Footer
 function Footer() {
   const navigate = (e, route, section) => {
@@ -356,4 +242,4 @@ function Footer() {
   );
 }
 
-Object.assign(window, { CourseCallout, VideoRow, TelegramPosts, ManifestoBand, Footer });
+Object.assign(window, { VideoRow, TelegramPosts, Footer });

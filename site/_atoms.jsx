@@ -132,8 +132,7 @@ const PASSPORT_PRODUCT = Object.freeze({
   landingUrl: '/passport-servitora/',
 });
 
-function PassportPromo({ placement = 'site' }) {
-  const amber = 'var(--amber)';
+function usePassportImpression(placement) {
   const sectionRef = React.useRef(null);
 
   React.useEffect(() => {
@@ -155,7 +154,12 @@ function PassportPromo({ placement = 'site' }) {
     observer.observe(section);
     return () => observer.disconnect();
   }, [placement]);
+  return sectionRef;
+}
 
+function PassportPromo({ placement = 'site' }) {
+  const amber = 'var(--amber)';
+  const sectionRef = usePassportImpression(placement);
   return (
     <section
       ref={sectionRef}

@@ -162,6 +162,20 @@ for file in ('shorts.json','telegram.json'):
 for pid,post in json.loads((ROOT/'content/telegram-manual.json').read_text(encoding='utf8'))['posts'].items():
     if post.get('photo') and not (PUBLIC/post['photo'].lstrip('/')).exists():errors.append(f'telegram-manual.json: #{pid} photo {post["photo"]} missing')
 
+# The homepage must work from the first paint, before the client updates the feeds.
+home = pages['/']
+for anchor in ('hero', 'chaos', 'zine', 'formula', 'course', 'video'):
+    if anchor not in home.ids:
+        errors.append(f'Homepage: missing #{anchor}')
+for target in ('/servitors/', '/guides/soul-surgery/', '/guides/magic-probability/#magic-calculator', '/passport-servitora/#probnik'):
+    if target not in home.links:
+        errors.append(f'Homepage: missing {target}')
+if (PUBLIC/'index.html').read_text(encoding='utf8').count('data-pen="tip"') != 8:
+    errors.append('Homepage: the tattoo must have eight arrow tips')
+for video in json.loads((PUBLIC/'site/shorts.json').read_text(encoding='utf8'))['items'][:5]:
+    if video['url'] not in home.links:
+        errors.append(f'Homepage: missing video #{video["id"]} before JavaScript loads')
+
 telegram_posts = json.loads((PUBLIC/'site/telegram.json').read_text(encoding='utf8'))['items']
 for post in telegram_posts[:2]:
     if post['url'] not in pages['/'].links:
