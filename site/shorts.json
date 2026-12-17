@@ -1,14 +1,22 @@
 {
-  "updated": "2026-12-16T18:58:26Z",
+  "updated": "2026-12-17T01:26:04Z",
   "channel": "https://www.youtube.com/@levorules/shorts",
   "items": [
+    {
+      "id": "CYBkKaIH8F0",
+      "title": "13 желаний на Йоль. Почему сжигают только 12?",
+      "url": "https://www.youtube.com/shorts/CYBkKaIH8F0",
+      "thumb": "https://i.ytimg.com/vi/CYBkKaIH8F0/hqdefault.jpg",
+      "views": "",
+      "acc": "var(--magenta)"
+    },
     {
       "id": "IhmdocnQXyA",
       "title": "Кто такая Эллис в магии Хаоса?",
       "url": "https://www.youtube.com/shorts/IhmdocnQXyA",
       "thumb": "https://i.ytimg.com/vi/IhmdocnQXyA/hqdefault.jpg",
       "views": "",
-      "acc": "var(--magenta)"
+      "acc": "var(--acid-green)"
     },
     {
       "id": "y9hNFY77oyk",
@@ -16,7 +24,7 @@
       "url": "https://www.youtube.com/shorts/y9hNFY77oyk",
       "thumb": "https://i.ytimg.com/vi/y9hNFY77oyk/hqdefault.jpg",
       "views": "",
-      "acc": "var(--acid-green)"
+      "acc": "var(--purple)"
     },
     {
       "id": "74G2c2_a5D4",
@@ -24,21 +32,13 @@
       "url": "https://www.youtube.com/shorts/74G2c2_a5D4",
       "thumb": "https://i.ytimg.com/vi/74G2c2_a5D4/hqdefault.jpg",
       "views": "",
-      "acc": "var(--purple)"
+      "acc": "var(--amber)"
     },
     {
       "id": "4Q9sHMlQU-U",
       "title": "Почему на Хэллоуин наряжаются в нечисть?",
       "url": "https://www.youtube.com/shorts/4Q9sHMlQU-U",
       "thumb": "https://i.ytimg.com/vi/4Q9sHMlQU-U/hqdefault.jpg",
-      "views": "",
-      "acc": "var(--amber)"
-    },
-    {
-      "id": "QXjdEcnS2GQ",
-      "title": "Почему при сонном параличе видишь демона? Это не демон",
-      "url": "https://www.youtube.com/shorts/QXjdEcnS2GQ",
-      "thumb": "https://i.ytimg.com/vi/QXjdEcnS2GQ/hqdefault.jpg",
       "views": "",
       "acc": "var(--cyber-cyan)"
     }
